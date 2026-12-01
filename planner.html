@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}مخطط الرحلات الذكي | EGYPT TOUR GUIDE{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="section-title">مخطط الرحلات الذكي (Smart Trip Planner)</h2>
+        <p class="text-muted mt-2">حدد المحافظة ووقتك المتاح ونمط رحلتك، وسيقوم النظام بترتيب أفضل مسار زيارة لأقرب المعالم لبعضها.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-warning me-2"></i>إعدادات رحلتك</h5>
+                <form method="POST" action="{{ url_for('planner.smart_planner') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">اختر المحافظة</label>
+                        <select name="governorate_id" class="form-select" required>
+                            {% for gov in governorates %}
+                            <option value="{{ gov.governorate_id }}">{{ gov.name_ar }} - {{ gov.name_en }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">الوقت المتاح للرحلة</label>
+                        <select name="available_minutes" class="form-select">
+                            <option value="180">3 ساعات (180 دقيقة)</option>
+                            <option value="300">5 ساعات (300 دقيقة)</option>
+                            <option value="360" selected>6 ساعات (360 دقيقة)</option>
+                            <option value="480">8 ساعات - يوم كامل (480 دقيقة)</option>
+                            <option value="600">10 ساعات (600 دقيقة)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">وسيلة التنقل</label>
+                        <select name="transport_mode" class="form-select">
+                            <option value="driving">سيارة خاصة / تاكسي (Driving)</option>
+                            <option value="transit">مواصلات عامة (Public Transit)</option>
+                            <option value="walking">مشي (Walking)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">نمط الرحلة</label>
+                        <select name="trip_style" class="form-select">
+                            <option value="balanced" selected>متوازن (Balanced)</option>
+                            <option value="quick">سريع - أكبر عدد معالم (Quick)</option>
+                            <option value="relaxed">هادئ - زيارات أطول (Relaxed)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small">وقت بداية الرحلة</label>
+                        <input type="time" name="start_time" class="form-control" value="09:00" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100 py-2">
+                        <i class="fa-solid fa-route me-2"></i>توليد خطة الرحلة الآن
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            {% if warning_msg %}
+                <div class="alert alert-warning">{{ warning_msg }}</div>
+            {% endif %}
+
+            {% if trip_plan is not none %}
+                <div class="custom-card p-4 mb-4 bg-white">
+                    <div class="d-flex justify-content-around text-center flex-wrap gap-3">
+                        <div>
+                            <small class="text-muted d-block">عدد المحطات المقترحة</small>
+                            <h4 class="fw-bold text-dark mb-0">{{ trip_plan|length }} معالم</h4>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">إجمالي الوقت المستخدم</small>
+                            <h4 class="fw-bold text-success mb-0">{{ total_used_minutes }} دقيقة</h4>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">الوقت المتبقي</small>
+                            <h4 class="fw-bold text-warning mb-0">{{ remaining_minutes }} دقيقة</h4>
+                        </div>
+                    </div>
+                </div>
+
+                {% if trip_plan %}
+                    {% for stop in trip_plan %}
+                    <div class="timeline-item">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <span class="timeline-badge">المحطة #{{ stop.order }}</span>
+                            <span class="small fw-bold text-primary">
+                                <i class="fa-regular fa-clock me-1"></i>من {{ stop.arrival }} إلى {{ stop.departure }}
+                            </span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">{{ stop.place.name_ar }} <small class="text-muted">({{ stop.place.name_en }})</small></h5>
+                        <p class="small text-secondary mb-2">{{ stop.place.description_ar }}</p>
+                        <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-2">
+                            <span><i class="fa-solid fa-hourglass-half text-warning me-1"></i>مدة الزيارة: {{ stop.place.estimated_visit_minutes }} دقيقة</span>
+                            {% if stop.travel_mins > 0 %}
+                                <span><i class="fa-solid fa-car text-warning me-1"></i>وقت الانتقال من المحطة السابقة: ~{{ stop.travel_mins }} دقيقة</span>
+                            {% else %}
+                                <span class="text-success fw-bold">نقطة البداية</span>
+                            {% endif %}
+                            <a href="{{ url_for('places.place_details', place_id=stop.place.place_id) }}" class="text-decoration-none fw-bold">التفاصيل ⬅️</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">الوقت المتاح قصير جداً لزيارة أي معلم في هذه المحافظة، جرب زيادة عدد الساعات.</div>
+                {% endif %}
+            {% else %}
+                <div class="custom-card p-5 text-center text-muted">
+                    <i class="fa-solid fa-map-signs fs-1 text-warning mb-3"></i>
+                    <h5>خطة رحلتك هتظهر هنا</h5>
+                    <p class="small">اختار المحافظة ووقتك المتاح من القائمة على اليمين واضغط "توليد خطة الرحلة الآن".</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

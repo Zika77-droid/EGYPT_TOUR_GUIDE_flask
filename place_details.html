@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{{ place.name_ar }} | EGYPT TOUR GUIDE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #placeMap { height: 320px; border-radius: 12px; border: 2px solid #D4AF37; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="custom-card p-4">
+                <img class="smart-photo detail-hero-img" data-title="{{ place.name_ar }} {{ place.name_en }} {{ place.gov_name_ar }}" data-category="{{ place.category }}" alt="{{ place.name_ar }}">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge badge-gold fs-6">{{ place.category }}</span>
+                    <span class="text-muted"><i class="fa-solid fa-location-dot text-warning me-1"></i>{{ place.gov_name_ar }} ({{ place.gov_name_en }})</span>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-1">{{ place.name_ar }}</h2>
+                <h5 class="text-muted mb-4">{{ place.name_en }}</h5>
+
+                <p class="lead fs-6 text-dark">{{ place.description_ar }}</p>
+                <p class="text-muted small">{{ place.description_en }}</p>
+
+                <hr>
+                <div class="row g-3 my-2">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block">مدة الزيارة المقترحة</small>
+                            <strong class="text-dark"><i class="fa-regular fa-clock text-warning me-1"></i>{{ place.estimated_visit_minutes }} دقيقة</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block">سعر التذكرة</small>
+                            <strong class="text-dark">
+                                {% if place.ticket_price %}{{ place.ticket_price }} {{ place.currency }}{% else %}غير محدد / مجاني{% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block">العنوان</small>
+                            <strong class="text-dark"><i class="fa-solid fa-map-pin text-warning me-1"></i>{{ place.address }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4 flex-wrap">
+                    <form action="{{ url_for('auth.toggle_favorite', place_id=place.place_id) }}" method="POST">
+                        <button type="submit" class="btn btn-navy">
+                            <i class="fa-solid fa-heart text-danger me-1"></i>إضافة / إزالة من المفضلة
+                        </button>
+                    </form>
+                    {% if maps_url %}
+                    <a href="{{ maps_url }}" target="_blank" class="btn btn-gold">
+                        <i class="fa-solid fa-diamond-turn-right me-1"></i>فتح الاتجاهات في Google Maps
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="custom-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-map-location-dot text-warning me-2"></i>الموقع على الخريطة</h5>
+                <div id="placeMap" data-lat="{{ place.latitude or 30.0444 }}" data-lng="{{ place.longitude or 31.2357 }}" data-name="{{ place.name_ar }}" data-addr="{{ place.address }}"></div>
+            </div>
+
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-regular fa-calendar-check text-warning me-2"></i>ساعات العمل</h5>
+                {% if hours %}
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr><th>اليوم</th><th>من</th><th>إلى</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in hours %}
+                        <tr>
+                            <td>{{ h.day_of_week }}</td>
+                            {% if h.is_closed %}
+                                <td colspan="2" class="text-danger fw-bold">مغلق</td>
+                            {% else %}
+                                <td>{{ h.opening_time }}</td>
+                                <td>{{ h.closing_time }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted small mb-0">بيانات ساعات العمل غير متوفرة حالياً.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const mapDiv = document.getElementById('placeMap');
+    const lat = parseFloat(mapDiv.dataset.lat);
+    const lng = parseFloat(mapDiv.dataset.lng);
+    const map = L.map('placeMap').setView([lat, lng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map)
+        .bindPopup("<b>" + mapDiv.dataset.name + "</b><br>" + mapDiv.dataset.addr)
+        .openPopup();
+</script>
+{% endblock %}

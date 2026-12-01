@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}لوحة تحكم الأدمن | EGYPT TOUR GUIDE{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4 bg-dark text-white p-4 rounded-3 border-bottom border-warning border-4">
+        <div>
+            <h2 class="fw-bold text-warning mb-1"><i class="fa-solid fa-shield-halved me-2"></i>لوحة تحكم مدير النظام (Admin Dashboard)</h2>
+            <p class="small text-light mb-0">التحكم الكامل في أسعار التذاكر، أوقات الرحلات، إضافة وحذف المزارات، ومراقبة حسابات العملاء.</p>
+        </div>
+        <a href="{{ url_for('governorates.index') }}" class="btn btn-outline-warning btn-sm mt-2 mt-md-0">
+            <i class="fa-solid fa-eye me-1"></i>معاينة واجهة الكاستمر
+        </a>
+    </div>
+
+    <!-- إحصائيات سريعة -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="custom-card p-3 text-center border-start border-warning border-4">
+                <h6 class="text-muted">إجمالي المزارات السياحية</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ places|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="custom-card p-3 text-center border-start border-primary border-4">
+                <h6 class="text-muted">إجمالي الحسابات المسجلة</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ users|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="custom-card p-3 text-center border-start border-success border-4">
+                <h6 class="text-muted">المحافظات المتاحة</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ governorates|length }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- إضافة مزار جديد -->
+    <div class="custom-card p-4 mb-5">
+        <h4 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-circle-plus text-warning me-2"></i>إضافة مزار / رحلة جديدة</h4>
+        <form action="{{ url_for('admin.add_place') }}" method="POST" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">المحافظة</label>
+                <select name="governorate_id" class="form-select" required>
+                    {% for g in governorates %}
+                        <option value="{{ g.governorate_id }}">{{ g.name_ar }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">اسم المزار (عربي)</label>
+                <input type="text" name="name_ar" class="form-control" placeholder="مثال: قلعة صلاح الدين" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">اسم المزار (إنجليزي)</label>
+                <input type="text" name="name_en" class="form-control" placeholder="Saladin Citadel" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">التصنيف</label>
+                <select name="category" class="form-select">
+                    <option value="Historic">Historic (أثري)</option>
+                    <option value="Museum">Museum (متحف)</option>
+                    <option value="Nature">Nature (طبيعة)</option>
+                    <option value="Entertainment">Entertainment (ترفيهي)</option>
+                    <option value="Cultural">Cultural (ثقافي)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">سعر التذكرة (EGP)</label>
+                <input type="number" step="0.01" name="ticket_price" class="form-control" value="100" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">مدة الزيارة (دقيقة)</label>
+                <input type="number" name="estimated_visit_minutes" class="form-control" value="120" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">العنوان</label>
+                <input type="text" name="address" class="form-control" placeholder="القاهرة، مصر" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">وصف مختصر</label>
+                <input type="text" name="description_ar" class="form-control" placeholder="وصف المعلم السياحي..." required>
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-gold px-4"><i class="fa-solid fa-plus me-1"></i>إضافة المزار لقاعدة البيانات</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- التحكم في أسعار التذاكر وأوقات الزيارة لكل مزار -->
+    <div class="custom-card p-4 mb-5">
+        <h4 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-warning me-2"></i>التحكم في أسعار التذاكر وأوقات الرحلات</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>المزار</th>
+                        <th>المحافظة</th>
+                        <th>التصنيف</th>
+                        <th>سعر التذكرة (EGP)</th>
+                        <th>مدة الزيارة (بالدقائق)</th>
+                        <th>حفظ التعديل</th>
+                        <th>حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in places %}
+                    <tr>
+                        <td class="fw-bold">{{ p.name_ar }}</td>
+                        <td>{{ p.gov_name_ar }}</td>
+                        <td><span class="badge bg-secondary">{{ p.category }}</span></td>
+                        <form action="{{ url_for('admin.update_place', place_id=p.place_id) }}" method="POST">
+                            <td style="width: 150px;">
+                                <input type="number" step="0.01" name="ticket_price" value="{{ p.ticket_price or 0 }}" class="form-control form-control-sm">
+                            </td>
+                            <td style="width: 150px;">
+                                <input type="number" name="estimated_visit_minutes" value="{{ p.estimated_visit_minutes }}" class="form-control form-control-sm">
+                            </td>
+                            <td>
+                                <button type="submit" class="btn btn-navy btn-sm"><i class="fa-solid fa-floppy-disk me-1"></i>حفظ</button>
+                            </td>
+                        </form>
+                        <td>
+                            <form action="{{ url_for('admin.delete_place', place_id=p.place_id) }}" method="POST" onsubmit="return confirm('متأكد من حذف هذا المزار؟');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- جدول متابعة حسابات العملاء المسجلة في الداتابيز -->
+    <div class="custom-card p-4">
+        <h4 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-users text-warning me-2"></i>سجل حسابات العملاء ونشاطهم (من قاعدة البيانات)</h4>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>الاسم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>رقم الموبايل</th>
+                        <th>نوع الحساب (Role)</th>
+                        <th>الأماكن المفضلة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>#{{ u.user_id }}</td>
+                        <td class="fw-bold">{{ u.full_name }}</td>
+                        <td>{{ u.email or '—' }}</td>
+                        <td dir="ltr">{{ u.phone or '—' }}</td>
+                        <td>
+                            {% if u.role == 'admin' %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                                <span class="badge bg-success">Customer</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-warning text-dark">{{ u.fav_count }} مزار</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

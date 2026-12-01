@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}الرئيسية | EGYPT TOUR GUIDE{% endblock %}
+
+{% block content %}
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title mb-3">Discover Egypt. Plan Smarter.</h1>
+        <p class="lead mb-4 text-light">اكتشف كنوز مصر السياحية والطبيعية في جميع المحافظات، وصمّم برنامج رحلتك اليومي بذكاء حسب وقتك ووسيلة تنقلك.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('planner.smart_planner') }}" class="btn btn-gold btn-lg">
+                <i class="fa-solid fa-wand-magic-sparkles me-2"></i>ابدأ تخطيط رحلتك الآن
+            </a>
+            <a href="{{ url_for('governorates.list_governorates') }}" class="btn btn-outline-light btn-lg">
+                استكشف المحافظات
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title">المحافظات السياحية</h2>
+        <a href="{{ url_for('governorates.list_governorates') }}" class="btn btn-navy btn-sm">عرض الكل</a>
+    </div>
+    <div class="row g-4">
+        {% for gov in governorates[:4] %}
+        <div class="col-md-6 col-lg-3">
+            <div class="custom-card d-flex flex-column">
+                <div class="card-img-wrapper">
+                    <img class="smart-photo" data-title="{{ gov.name_ar }} {{ gov.name_en }}" alt="{{ gov.name_ar }}">
+                    <div class="card-img-overlay-dark">
+                        <span class="badge bg-warning text-dark align-self-start"><i class="fa-solid fa-location-dot me-1"></i>محافظة</span>
+                        <div>
+                            <h5 class="fw-bold text-white mb-0">{{ gov.name_ar }}</h5>
+                            <small class="text-warning">{{ gov.name_en }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <p class="text-muted small flex-grow-1">{{ gov.description_ar or gov.description_en }}</p>
+                    <a href="{{ url_for('governorates.governorate_places', gov_id=gov.governorate_id) }}" class="btn btn-navy w-100 mt-2">
+                        استكشف الأماكن <i class="fa-solid fa-arrow-left ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container my-5">
+    <h2 class="section-title mb-4">أبرز الوجهات والمزارات</h2>
+    <div class="row g-4">
+        {% for place in places %}
+        <div class="col-md-6 col-lg-4">
+            <div class="custom-card d-flex flex-column">
+                <div class="card-img-wrapper">
+                    <img class="smart-photo" data-title="{{ place.name_ar }} {{ place.name_en }} {{ place.gov_name_ar }}" data-category="{{ place.category }}" alt="{{ place.name_ar }}">
+                    <div class="card-img-overlay-dark">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning text-dark fw-bold">{{ place.category }}</span>
+                            <span class="badge bg-dark bg-opacity-75 text-light"><i class="fa-solid fa-map-pin text-warning me-1"></i>{{ place.gov_name_ar }}</span>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-white mb-0">{{ place.name_ar }}</h5>
+                            <small class="text-warning">{{ place.name_en }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <p class="small text-secondary flex-grow-1">{{ place.description_ar[:110] }}...</p>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+                        <span class="small fw-bold text-dark"><i class="fa-regular fa-clock text-warning me-1"></i>{{ place.estimated_visit_minutes }} دقيقة</span>
+                        <a href="{{ url_for('places.place_details', place_id=place.place_id) }}" class="btn btn-gold btn-sm">التفاصيل والخريطة</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

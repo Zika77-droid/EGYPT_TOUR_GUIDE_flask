@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EGYPT TOUR GUIDE{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('governorates.index') }}">
+            <i class="fa-solid fa-ankh me-2"></i>EGYPT TOUR GUIDE
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('governorates.index') }}">الرئيسية</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('governorates.list_governorates') }}">المحافظات</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('planner.smart_planner') }}"><i class="fa-solid fa-route me-1 text-warning"></i>مخطط الرحلات</a></li>
+                {% if session.get('user_id') %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.favorites') }}">المفضلة</a></li>
+                {% endif %}
+                {% if session.get('role') == 'admin' %}
+                <li class="nav-item">
+                    <a class="nav-link text-warning fw-bold" href="{{ url_for('admin.dashboard') }}">
+                        <i class="fa-solid fa-shield-halved me-1"></i>لوحة الأدمن
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <form class="d-flex me-3" action="{{ url_for('places.search') }}" method="GET">
+                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="ابحث عن مكان أو محافظة..." value="{{ request.args.get('q', '') }}">
+                <button class="btn btn-gold btn-sm" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <div class="d-flex align-items-center mt-2 mt-lg-0">
+                {% if session.get('user_id') %}
+                    <span class="text-light me-3 small"><i class="fa-solid fa-user text-warning me-1"></i>{{ session.get('user_name') }}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-warning btn-sm">خروج</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-gold btn-sm">تسجيل الدخول</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <div class="container text-center">
+        <h5 class="text-warning fw-bold mb-2">EGYPT TOUR GUIDE | Discover Egypt. Plan Smarter.</h5>
+        <p class="small mb-0">منصة ذكية لاستكشاف المحافظات والمزارات السياحية المصرية وتخطيط المسارات اليومية</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+.card-img-wrapper {
+    position: relative !important;
+    height: 160px !important;
+    max-height: 160px !important;
+    overflow: hidden !important;
+    background-color: #0F1E36;
+    border-bottom: 3px solid #D4AF37;
+}
+.card-img-wrapper img {
+    width: 100% !important;
+    height: 160px !important;
+    object-fit: cover !important;
+    display: block;
+}
+.card-img-overlay-dark {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 30, 54, 0.92) 8%, rgba(15, 30, 54, 0.25) 65%, rgba(15, 30, 54, 0.45) 100%);
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.detail-hero-img {
+    width: 100% !important;
+    height: 240px !important;
+    object-fit: cover !important;
+    border-radius: 12px;
+    border: 2px solid #D4AF37;
+    margin-bottom: 1.2rem;
+}
+</style>
+{% block extra_js %}{% endblock %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const exactPlacePhotos = {
+        // المحافظات (كل محافظة بصورة مختلفة تماماً)
+        "القاهرة": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=600&q=80",
+        "الجيزة": "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?w=600&q=80",
+        "الإسكندرية": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+        "الفيوم": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80",
+        "الأقصر": "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?w=600&q=80",
+        "أسوان": "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80",
+        "جنوب سيناء": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80",
+        "البحر الأحمر": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80",
+
+        // مزارات القاهرة والجيزة (كل مزار بصورته الحقيقية المختلفة)
+        "برج القاهرة": "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=600&q=80",
+        "المتحف المصري": "https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=600&q=80",
+        "المتحف المصري الكبير": "https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?w=600&q=80",
+        "المتحف القومي للحضارة المصرية": "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=600&q=80",
+        "حديقة الأزهر": "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=600&q=80",
+        "محمية وادي دجلة": "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80",
+        "أهرامات الجيزة": "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?w=600&q=80",
+        "منطقة سقارة الأثرية": "https://images.unsplash.com/photo-1553913861-c0fddf2619ee?w=600&q=80",
+
+        // مزارات الفيوم (6 صور مختلفة تماماً لكل مزار في الفيوم)
+        "وادي الريان": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=600&q=80",
+        "بحيرة قارون": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80",
+        "قرية تونس": "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=600&q=80",
+        "محمية وادي الحيتان": "https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?w=600&q=80",
+        "بحيرة قارون السحرية": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80",
+        "قصر قارون": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=80",
+
+        // مزارات الإسكندرية
+        "قلعة قايتباي": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80",
+        "مكتبة الإسكندرية": "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600&q=80",
+        "حدائق المنتزه": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+        "كوبري ستانلي": "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=600&q=80",
+        "متحف الإسكندرية القومي": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=600&q=80"
+    };
+
+    const defaultEgyptPhoto = "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?w=600&q=80";
+
+    document.querySelectorAll("img.smart-photo").forEach(img => {
+        const placeName = (img.alt || "").trim();
+        if (exactPlacePhotos[placeName]) {
+            img.src = exactPlacePhotos[placeName];
+        } else {
+            const matchedKey = Object.keys(exactPlacePhotos).find(key => placeName.includes(key));
+            img.src = matchedKey ? exactPlacePhotos[matchedKey] : defaultEgyptPhoto;
+        }
+        img.onerror = function () {
+            this.onerror = null;
+            this.src = defaultEgyptPhoto;
+        };
+    });
+});
+</script>
+</body>
+</html>

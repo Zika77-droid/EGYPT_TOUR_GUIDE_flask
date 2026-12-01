@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}الأماكن السياحية | EGYPT TOUR GUIDE{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            {% if governorate %}
+                <h2 class="section-title">المزارات السياحية في {{ governorate.name_ar }}</h2>
+                <p class="text-muted mt-2">{{ governorate.description_ar or governorate.description_en }}</p>
+            {% elif search_query %}
+                <h2 class="section-title">نتائج البحث عن: "{{ search_query }}"</h2>
+            {% else %}
+                <h2 class="section-title">جميع الأماكن السياحية</h2>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('governorates.list_governorates') }}" class="btn btn-navy btn-sm">
+            <i class="fa-solid fa-arrow-right me-1"></i>العودة للمحافظات
+        </a>
+    </div>
+
+    <div class="mb-4 d-flex gap-2 flex-wrap">
+        <button class="btn btn-gold btn-sm filter-btn active" onclick="filterPlaces('all', this)">الكل</button>
+        <button class="btn btn-outline-dark btn-sm filter-btn" onclick="filterPlaces('Historic', this)">أثري وتاريخي</button>
+        <button class="btn btn-outline-dark btn-sm filter-btn" onclick="filterPlaces('Nature', this)">محميات وطبيعة</button>
+        <button class="btn btn-outline-dark btn-sm filter-btn" onclick="filterPlaces('Museum', this)">متاحف</button>
+        <button class="btn btn-outline-dark btn-sm filter-btn" onclick="filterPlaces('Entertainment', this)">ترفيهي</button>
+        <button class="btn btn-outline-dark btn-sm filter-btn" onclick="filterPlaces('Cultural', this)">ثقافي</button>
+    </div>
+
+    {% if places %}
+    <div class="row g-4" id="placesGrid">
+        {% for place in places %}
+        <div class="col-md-6 col-lg-4 place-item" data-category="{{ place.category }}">
+            <div class="custom-card d-flex flex-column">
+                <div class="card-img-wrapper">
+                    <img class="smart-photo" data-title="{{ place.name_ar }} {{ place.name_en }} {{ place.gov_name_ar }}" data-category="{{ place.category }}" alt="{{ place.name_ar }}">
+                    <div class="card-img-overlay-dark">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning text-dark fw-bold">{{ place.category }}</span>
+                            <span class="badge bg-dark bg-opacity-75 text-light"><i class="fa-regular fa-clock text-warning me-1"></i>{{ place.estimated_visit_minutes }} دقيقة</span>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-white mb-0">{{ place.name_ar }}</h5>
+                            <small class="text-warning">{{ place.name_en }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <p class="small text-secondary flex-grow-1">{{ place.description_ar }}</p>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+                        <span class="small fw-bold text-dark">
+                            <i class="fa-solid fa-ticket text-warning me-1"></i>
+                            {% if place.ticket_price %}{{ place.ticket_price }} {{ place.currency }}{% else %}تذكرة مجانية / غير محددة{% endif %}
+                        </span>
+                        <a href="{{ url_for('places.place_details', place_id=place.place_id) }}" class="btn btn-gold btn-sm">
+                            التفاصيل والخريطة <i class="fa-solid fa-arrow-left ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-warning text-center">لا توجد أماكن مطابقة لبحثك حالياً.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterPlaces(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('btn-gold', 'active');
+        b.classList.add('btn-outline-dark');
+    });
+    btn.classList.remove('btn-outline-dark');
+    btn.classList.add('btn-gold', 'active');
+
+    document.querySelectorAll('.place-item').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}
